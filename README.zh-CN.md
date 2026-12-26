@@ -7,63 +7,62 @@
 <h1 align="center">JK Bridge</h1>
 
 <p align="center">
-  通过 Tailscale 和受严格限制的 OpenSSH 隧道，在 Windows 打开 Linux 本机网页。<br>
-  不再固定 Tailscale IP，不再手工编辑 SSH 公钥，也不需要 Linux 后台程序。
+  在 Windows 和 macOS 上打开只监听 Linux 本机地址的网页服务。<br>
+  通过 Tailscale 和 OpenSSH 连接。首次配对后，Linux 上的临时助手自动退出。
 </p>
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml"><img alt="持续集成" src="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/Mathjk/jk-bridge?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/Mathjk/jk-bridge?style=flat-square"></a>
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555555?style=flat-square&amp;logo=apple">
   <img alt="Windows 11 x64" src="https://img.shields.io/badge/客户端-Windows%2011%20x64-0078D4?style=flat-square&logo=windows11">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>下载最新版</strong></a> ·
-  <a href="#五分钟首次配置"><strong>快速开始</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>下载 Windows 版</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md"><strong>构建 Mac 版</strong></a> ·
+  <a href="#五分钟首次配置"><strong>Windows 快速开始</strong></a> ·
   <a href="docs/INSTALLATION.zh-CN.md"><strong>安装指南</strong></a> ·
   <a href="docs/TROUBLESHOOTING.zh-CN.md"><strong>故障排查</strong></a> ·
   <a href="docs/SECURITY.md"><strong>安全设计</strong></a>
 </p>
 
-<p align="center">
-  <img src="docs/images/device-setup.png" width="900" alt="JK Bridge 设备配置界面">
-</p>
+## 选择客户端
 
-> [!NOTE]
-> 最新稳定版本为 **v2.3.1**，提供未签名的每用户级 Windows 安装包和校验过的便携 ZIP。
-> 它新增每个服务的重启操作（带确认与审计）、可选的 Linux 控制守护
-> `jkbridge-ctl`（重启/日志/状态）、服务断开时的桌面提醒、可配置的健康检查间隔，
-> 以及密钥存入 Windows 凭证管理器的重启令牌。Linux 方面仍然推荐使用一次性
-> `jkbridge-linux.py` 辅助脚本完成配置与恢复。
+| 平台 | 获取方式 | 常用入口 |
+|---|---|---|
+| Windows 11 x64 | [下载安装程序或便携 ZIP](https://github.com/Mathjk/jk-bridge/releases/latest) | 概览、系统托盘 |
+| macOS 14 及以上，Apple 芯片和 Intel | [从源码构建通用应用](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md) | 全部服务、菜单栏 |
+
+两端使用同一份 Linux 配对脚本。要在 Mac 上沿用 Windows 的服务列表，在 Windows 导出 V1 服务列表，再到 Mac 的“设置 → 服务迁移”中导入。每台电脑单独配对，私钥和授权记录留在原设备上。
 
 ## 为什么需要 JK Bridge？
 
-Overleaf、GPU 监控、Jupyter 等自建网页只监听 Linux `127.0.0.1` 时更安全，但 Windows 电脑无法直接打开。JK Bridge 把它们转换成普通的 Windows 本机网址，同时保留两端的回环边界。
-
-软件保存 Linux 节点稳定的 Tailscale MagicDNS 名称，而不是容易变化的 `100.x.y.z` 地址；全部已启用服务由同一个受监管的 SSH 隧道承载。
+Overleaf、GPU 监控和 Jupyter 等服务可以只监听 Linux 的 `127.0.0.1`。JK Bridge 在你的电脑上提供一个本机网址，例如 `http://127.0.0.1:8080/project`，通过一条 SSH 隧道转发所有已启用的服务。连接时，客户端按保存的 MagicDNS 名称查询 Linux 设备当前的 Tailscale 地址。
 
 ```text
-Windows 浏览器                                                   Linux 主机
+本机浏览器                                                       Linux 主机
 http://127.0.0.1:8080/project                                    127.0.0.1:80
           │                                                             ▲
           └── JK Bridge ── OpenSSH 本地转发 ── Tailscale ────────────────┘
 ```
 
-首次使用只需：在 Linux 启动临时脚本，把一次性配对码粘贴到 Windows 软件，再点击“配对并连接”。配对成功后 Linux 脚本自动退出；以后日常使用只需启动 `JKBridge.exe`。
+首次使用时，在 Linux 上运行一次性助手，将配对码粘贴到客户端，选择“配对并连接”。以后只需启动对应平台的客户端。
 
 ## 哪个文件在哪台设备运行？
 
 | 文件或组件 | 运行位置 | 用途 |
 |---|---|---|
 | `JKBridge.exe` | Windows 11 x64 | 桌面界面、首次配置、隧道监管、健康检查、托盘和开机启动 |
+| `JK Bridge.app` | macOS 14+ | SwiftUI 客户端、菜单栏收藏、本机服务发现、隧道监管和健康检查 |
 | `jkbridge-linux.py` | Linux | 一次性配对、查看托管 SSH 密钥和撤销授权 |
 | Tailscale | 两台设备 | 加密设备网络和稳定的 MagicDNS 身份 |
-| OpenSSH Client | 仅 Windows | 创建专用密钥并运行本地转发隧道 |
+| OpenSSH Client | Windows 或 macOS | 创建专用密钥并运行本地转发隧道 |
 | OpenSSH Server | 仅 Linux | 接收受限公钥并终止隧道 |
 
 > [!IMPORTANT]
-> Windows **不需要** OpenSSH Server；Linux **不需要**安装 JK Bridge 桌面软件。
+> Windows 和 Mac 均**不需要** OpenSSH Server；Linux **不需要**安装 JK Bridge 桌面软件。
 
 ## 环境要求与官方下载
 
@@ -72,6 +71,7 @@ http://127.0.0.1:8080/project                                    127.0.0.1:80
 | Windows | Windows 11 x64 | 系统自带 | `winver` |
 | Windows | Tailscale 已安装、运行并登录 | [Windows 下载](https://tailscale.com/download/windows) · [安装说明](https://tailscale.com/docs/install/windows) | `tailscale status` |
 | Windows | OpenSSH Client（`ssh.exe` 和 `ssh-keygen.exe`） | [微软安装说明](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) | `Get-Command ssh, ssh-keygen` |
+| Mac | macOS 14+，系统 OpenSSH，已登录的 Tailscale | [Tailscale 下载](https://tailscale.com/download/mac) · [Mac 使用指南](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md) | 打开客户端检查侧栏的 Tailscale 状态 |
 | Linux | Tailscale 已安装、运行并登录 | [Linux 安装说明](https://tailscale.com/docs/install/linux) · [手动软件包](https://pkgs.tailscale.com/stable/) | `tailscale status` |
 | Linux | Python 3.9 或更高版本 | 发行版软件包，或 [python.org](https://www.python.org/downloads/) | `python3 --version` |
 | Linux | OpenSSH Server，且有 Ed25519 主机密钥 | [Ubuntu Server 官方说明](https://documentation.ubuntu.com/server/how-to/security/openssh-server/) | `sudo sshd -t` |
@@ -81,7 +81,29 @@ http://127.0.0.1:8080/project                                    127.0.0.1:80
 
 JK Bridge 会检查这些依赖，但不会自行提权安装系统软件、修改软件源或 `sshd_config`，也不会启动 Overleaf、GPU Dashboard 等网页服务。图形界面和命令行两种安装方式见[分步安装指南](docs/INSTALLATION.zh-CN.md)。
 
+## Mac 首次配置
+
+在 Mac 上安装 Xcode 或 Command Line Tools，在仓库根目录运行以下命令。构建脚本会打包 Linux 助手、图标和隧道监管程序。
+
+```bash
+cd macOS
+./Packaging/build.sh --universal
+open "dist/JK Bridge.app"
+```
+
+1. 打开“配对设备”，复制命令，在 Linux 普通用户终端运行并保持窗口打开。
+2. 勾选需要的服务，粘贴完整的 `jkbridge://` 配对码，选择“配对并连接”。
+3. 从首页或菜单栏打开服务。
+
+Mac 版使用本地临时签名，尚未经过 Apple 公证。首次启动时，如果示例端口已被占用，请以窗口显示的 Mac 地址为准。详见[Mac 构建、迁移与撤销授权指南](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md)。
+
 ## 五分钟首次配置
+
+以下步骤适用于 Windows。安装程序和便携 ZIP 都可以从 [Windows 最新发行页](https://github.com/Mathjk/jk-bridge/releases/latest) 获取。
+
+<p align="center">
+  <img src="docs/images/device-setup.png" width="900" alt="Windows 版 JK Bridge 设备配置界面">
+</p>
 
 ### 1. 安装并检查基础环境
 
@@ -181,7 +203,7 @@ python3 ~/jkbridge-linux.py pair
 转发，不会改写网页应用返回的重定向，也不会让签发给其他域名的证书自动适用于
 `127.0.0.1`。
 
-在稳定版 v2.2.1 中，应在“服务”页一起核对 Windows 端口、Linux 目标端口和
+在 Windows 版中，应在“服务”页一起核对 Windows 端口、Linux 目标端口和
 回环网址。简单模式会根据“协议 + Windows 端口 + 打开路径”自动生成网址并
 预览完整映射；高级模式仍可填写经过校验的自定义回环网址。
 
@@ -200,6 +222,8 @@ python3 ~/jkbridge-linux.py pair
 重新配对只更新 `~/.ssh/authorized_keys` 中 JK Bridge 自己管理的那一行，并会先备份到 `~/.ssh/jkbridge-backups/`。
 
 ## 发布包里有什么？
+
+Windows 便携 ZIP 包括以下文件。Mac 构建输出位于 `macOS/dist/`。
 
 | 文件 | 用途 |
 |---|---|
@@ -252,7 +276,9 @@ python3 ~/jkbridge-linux.py pair
 
 ## 从源码构建
 
-桌面软件使用 .NET 10 和 Avalonia 12.1。安装 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 后运行：
+Mac 版可在 `macOS/` 下运行 `./Packaging/test.sh` 测试，再按 [Mac 首次配置](#mac-首次配置) 中的命令构建。
+
+Windows 桌面软件使用 .NET 10 和 Avalonia 12.1。安装 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 后运行：
 
 ```bash
 dotnet test JKBridge.slnx -c Release
@@ -270,7 +296,7 @@ python3 -m unittest discover -s tests/linux -p 'test_*.py'
 - 修改代码或文档前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)；
 - 安全漏洞请使用 [SECURITY.md](SECURITY.md) 的私密流程，不要公开提交 Issue。
 
-目前 JK Bridge 主要作为 Windows 11 x64 便携客户端测试。程序尚未进行商业代码签名，也不会代替用户安装 Tailscale/OpenSSH、管理 tailnet 策略、提供公网 URL 或启动 Linux 上的网页服务。
+Windows 安装程序和便携版尚未使用商业证书签名。两个客户端都不会代替用户安装 Tailscale 或 OpenSSH、管理网络策略、提供公网网址或启动 Linux 上的网页服务。
 
 ## 许可证
 

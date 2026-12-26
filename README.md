@@ -7,65 +7,62 @@
 <h1 align="center">JK Bridge</h1>
 
 <p align="center">
-  Open Linux localhost web apps from Windows through Tailscale and a locked-down OpenSSH tunnel.<br>
-  No fixed Tailscale IPs, hand-edited SSH keys, or Linux-side daemon.
+  Open Linux localhost web apps from Windows or macOS over Tailscale and OpenSSH.<br>
+  Pair once with a temporary Linux helper, then open your services from the desktop.
 </p>
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Mathjk/jk-bridge?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Mathjk/jk-bridge?style=flat-square"></a>
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555555?style=flat-square&amp;logo=apple">
   <img alt="Windows 11 x64" src="https://img.shields.io/badge/client-Windows%2011%20x64-0078D4?style=flat-square&logo=windows11">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>Download</strong></a> ·
-  <a href="#five-minute-setup"><strong>Quick start</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>Download for Windows</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md"><strong>Build for Mac</strong></a> ·
+  <a href="#five-minute-setup"><strong>Windows quick start</strong></a> ·
   <a href="docs/INSTALLATION.md"><strong>Installation guide</strong></a> ·
   <a href="docs/TROUBLESHOOTING.md"><strong>Troubleshooting</strong></a> ·
   <a href="docs/SECURITY.md"><strong>Security model</strong></a>
 </p>
 
-<p align="center">
-  <img src="docs/images/device-setup.png" width="900" alt="JK Bridge device setup screen">
-</p>
+## Choose a client
 
-> [!NOTE]
-> The latest stable release is **v2.3.1**, available as an unsigned per-user
-> Windows installer and a verified portable ZIP. It adds per-service restart
-> actions with confirmation and audit, an optional Linux control daemon
-> (`jkbridge-ctl`) for restart, logs, and status, desktop alerts when a service
-> breaks, a configurable health-check interval, and restart tokens kept in the
-> Windows credential store. The recommended Linux setup and recovery path
-> remains the one-shot `jkbridge-linux.py` helper.
+| Platform | Get started | Open services from |
+|---|---|---|
+| Windows 11 x64 | [Download the installer or portable ZIP](https://github.com/Mathjk/jk-bridge/releases/latest) | Overview or system tray |
+| macOS 14+, Apple silicon and Intel | [Build the universal app from source](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md) | All Services or menu bar |
+
+Both clients use the same Linux pairing helper. To bring a Windows setup to a Mac, export a V1 service profile on Windows and import it under Settings → Service migration on the Mac. Pair each computer separately. Private keys and authorization receipts stay on the original device.
 
 ## Why JK Bridge?
 
-Overleaf, GPU dashboards, Jupyter, and other self-hosted tools are often safest when they listen only on Linux `127.0.0.1`. That also makes them inconvenient to open from a Windows computer.
-
-JK Bridge turns those services into ordinary Windows-local URLs while preserving the loopback boundary. It saves the Linux node's stable Tailscale MagicDNS name—not its changeable `100.x.y.z` address—then supervises one strict SSH tunnel for every enabled service.
+Overleaf, GPU dashboards, and Jupyter can listen only on Linux `127.0.0.1`. JK Bridge gives each service a local browser URL such as `http://127.0.0.1:8080/project`. It looks up the Linux device by its saved MagicDNS name on each connection and supervises one SSH tunnel for all enabled services.
 
 ```text
-Windows browser                                                   Linux host
+Local browser                                                     Linux host
 http://127.0.0.1:8080/project                                    127.0.0.1:80
           │                                                             ▲
           └── JK Bridge ── OpenSSH local forward ── Tailscale ──────────┘
 ```
 
-The normal first run is: start the temporary Linux helper, paste its one-time code into the Windows app, and select **Pair and connect**. The helper exits after pairing; daily use happens entirely from `JKBridge.exe`.
+Run the temporary helper on Linux, paste the one-time code into the desktop app, and choose **Pair and connect**. After the helper exits, you only need the client on your computer.
 
 ## What runs where?
 
 | File or component | Run it on | Purpose |
 |---|---|---|
 | `JKBridge.exe` | Windows 11 x64 | Desktop UI, setup, tunnel supervision, health checks, tray, and startup |
+| `JK Bridge.app` | macOS 14+ | Native SwiftUI client, menu bar favorites, local discovery, SSH supervision, and health checks |
 | `jkbridge-linux.py` | Linux | One-shot pairing, managed SSH-key status, and revocation |
 | Tailscale | Both devices | Encrypted device-to-device network and stable MagicDNS identity |
-| OpenSSH Client | Windows only | Creates the dedicated key and runs the local-forward tunnel |
+| OpenSSH Client | Windows or macOS | Creates the dedicated key and runs the local-forward tunnel |
 | OpenSSH Server | Linux only | Accepts the restricted key and terminates the tunnel |
 
 > [!IMPORTANT]
-> Windows does **not** need OpenSSH Server, and Linux does **not** need the JK Bridge desktop app.
+> Neither desktop client needs OpenSSH Server, and Linux does **not** need the JK Bridge desktop app.
 
 ## Requirements and official downloads
 
@@ -74,6 +71,7 @@ The normal first run is: start the temporary Linux helper, paste its one-time co
 | Windows | Windows 11 x64 | Built into the operating system | `winver` |
 | Windows | Tailscale, running and signed in | [Windows download](https://tailscale.com/download/windows) · [install guide](https://tailscale.com/docs/install/windows) | `tailscale status` |
 | Windows | OpenSSH Client (`ssh.exe` and `ssh-keygen.exe`) | [Microsoft installation guide](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) | `Get-Command ssh, ssh-keygen` |
+| Mac | macOS 14+, system OpenSSH, and a signed-in Tailscale client | [Tailscale download](https://tailscale.com/download/mac) · [Mac guide](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md) | Check Tailscale status in the sidebar |
 | Linux | Tailscale, running and signed in | [Linux install guide](https://tailscale.com/docs/install/linux) · [manual packages](https://pkgs.tailscale.com/stable/) | `tailscale status` |
 | Linux | Python 3.9 or later | Your distribution package, or [python.org](https://www.python.org/downloads/) | `python3 --version` |
 | Linux | OpenSSH Server with an Ed25519 host key | [Ubuntu Server guide](https://documentation.ubuntu.com/server/how-to/security/openssh-server/) | `sudo sshd -t` |
@@ -83,7 +81,29 @@ Both devices must appear in the same tailnet, or the tailnet policy must explici
 
 The app checks these prerequisites but intentionally does not install operating-system packages, elevate itself, change `sshd_config`, or start your web apps. See the [step-by-step installation guide](docs/INSTALLATION.md) for GUI and command-line installation methods.
 
+## Mac quick start
+
+Install Xcode or Apple Command Line Tools on the Mac. From the repository root, build and open the app bundle so it can find the embedded Linux helper, icon, and SSH supervisor.
+
+```bash
+cd macOS
+./Packaging/build.sh --universal
+open "dist/JK Bridge.app"
+```
+
+1. Choose **Pair Device** (配对设备) and copy the command. Run it in a Linux terminal as a regular user and leave the terminal open.
+2. Select the services you want, paste the entire `jkbridge://` code, and choose **Pair and connect** (配对并连接).
+3. Open a service from the main window or menu bar. If a sample port was busy on first launch, use the local address shown in the app.
+
+The Mac build uses an ad hoc signature and has no Apple notarization. See the [Mac guide](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md) for migration, troubleshooting, testing, and revocation.
+
 ## Five-minute setup
+
+These steps cover Windows. The [Windows release page](https://github.com/Mathjk/jk-bridge/releases/latest) provides both a per-user installer and a portable ZIP.
+
+<p align="center">
+  <img src="docs/images/device-setup.png" width="900" alt="Device setup in JK Bridge for Windows">
+</p>
 
 ### 1. Install and verify the prerequisites
 
@@ -191,7 +211,7 @@ exactly `127.0.0.1`. JK Bridge is a TCP forward: it does not rewrite redirects
 returned by the web app or make a certificate issued for another hostname valid
 for `127.0.0.1`.
 
-In stable v2.2.1, review the Windows port, Linux destination port, and loopback
+On Windows, review the Windows port, Linux destination port, and loopback
 URL together in the Services editor. Simple mode derives the URL from protocol
 + Windows port + launch path and previews the complete mapping; advanced mode
 keeps an explicit validated loopback URL.
@@ -211,6 +231,8 @@ keeps an explicit validated loopback URL.
 Pairing updates only the JK Bridge-managed line in `~/.ssh/authorized_keys` and first backs up the file under `~/.ssh/jkbridge-backups/`.
 
 ## Package contents
+
+The Windows portable ZIP contains the following files. Mac builds write their outputs to `macOS/dist/`.
 
 | File | Use |
 |---|---|
@@ -263,7 +285,9 @@ Read the full [security design](docs/SECURITY.md) and [pairing protocol](docs/PA
 
 ## Build from source
 
-The desktop app targets .NET 10 and Avalonia 12.1. With the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) installed:
+On a Mac, run `./Packaging/test.sh` inside `macOS/` and follow the [Mac quick start](#mac-quick-start) to build the bundle.
+
+The Windows desktop app targets .NET 10 and Avalonia 12.1. With the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) installed:
 
 ```bash
 dotnet test JKBridge.slnx -c Release
@@ -281,7 +305,7 @@ The last command creates the tested Windows package under `artifacts/`. Start wi
 - For code or documentation changes, read [CONTRIBUTING.md](CONTRIBUTING.md).
 - For vulnerabilities, use the private process in [SECURITY.md](SECURITY.md), not a public issue.
 
-JK Bridge is currently tested as a portable Windows 11 x64 client. The executable is not yet commercially code-signed, and the project does not install Tailscale/OpenSSH, manage tailnet policy, expose public URLs, or start the underlying Linux web services.
+The Windows installer and portable app are unsigned. Neither client installs Tailscale or OpenSSH, manages tailnet policy, exposes public URLs, or starts the Linux web apps.
 
 ## License
 
