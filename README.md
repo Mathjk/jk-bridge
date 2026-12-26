@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Mathjk/jk-bridge?style=flat-square"></a>
+  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><img alt="Latest Windows release" src="https://img.shields.io/github/v/release/Mathjk/jk-bridge?style=flat-square&amp;label=Windows"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Mathjk/jk-bridge?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555555?style=flat-square&amp;logo=apple">
   <img alt="Windows 11 x64" src="https://img.shields.io/badge/client-Windows%2011%20x64-0078D4?style=flat-square&logo=windows11">
@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>Download for Windows</strong></a> ·
-  <a href="https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md"><strong>Build for Mac</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip"><strong>Download for Mac (ZIP)</strong></a> ·
   <a href="#five-minute-setup"><strong>Windows quick start</strong></a> ·
   <a href="docs/INSTALLATION.md"><strong>Installation guide</strong></a> ·
   <a href="docs/TROUBLESHOOTING.md"><strong>Troubleshooting</strong></a> ·
@@ -33,7 +33,7 @@
 | Platform | Get started | Open services from |
 |---|---|---|
 | Windows 11 x64 | [Download the installer or portable ZIP](https://github.com/Mathjk/jk-bridge/releases/latest) | Overview or system tray |
-| macOS 14+, Apple silicon and Intel | [Build the universal app from source](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md) | All Services or menu bar |
+| macOS 14+, Apple silicon and Intel | [Download universal ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip) · [Mac 1.0.0 preview notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1) | All Services or menu bar |
 
 Both clients use the same Linux pairing helper. To bring a Windows setup to a Mac, export a V1 service profile on Windows and import it under Settings → Service migration on the Mac. Pair each computer separately. Private keys and authorization receipts stay on the original device.
 
@@ -83,19 +83,14 @@ The app checks these prerequisites but intentionally does not install operating-
 
 ## Mac quick start
 
-Install Xcode or Apple Command Line Tools on the Mac. From the repository root, build and open the app bundle so it can find the embedded Linux helper, icon, and SSH supervisor.
+**[Download JK Bridge for Mac 1.0.0 (universal ZIP)](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 checksum](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [Release notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
 
-```bash
-cd macOS
-./Packaging/build.sh --universal
-open "dist/JK Bridge.app"
-```
+1. Extract the ZIP and drag **JK Bridge.app** into Applications. The same download runs on Apple silicon and Intel Macs with macOS 14 or later. You do not need Xcode or .NET.
+2. Connect the Mac and Linux host to Tailscale. Choose **Pair Device** (配对设备) and copy the pairing command. Run it as a regular user in a Linux terminal and leave the terminal open.
+3. Select your services, paste the entire `jkbridge://` code, and choose **Pair and connect** (配对并连接). Open services from the main window or menu bar using the addresses shown in the app.
 
-1. Choose **Pair Device** (配对设备) and copy the command. Run it in a Linux terminal as a regular user and leave the terminal open.
-2. Select the services you want, paste the entire `jkbridge://` code, and choose **Pair and connect** (配对并连接).
-3. Open a service from the main window or menu bar. If a sample port was busy on first launch, use the local address shown in the app.
-
-The Mac build uses an ad hoc signature and has no Apple notarization. See the [Mac guide](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md) for migration, troubleshooting, testing, and revocation.
+> [!IMPORTANT]
+> This Mac preview uses an ad hoc signature and has no Apple notarization. If macOS blocks the first launch, verify the source and SHA-256 checksum and review [Apple’s guidance](https://support.apple.com/en-us/102445). The [Mac guide](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md) covers verification, service migration, and revocation.
 
 ## Five-minute setup
 
@@ -285,7 +280,7 @@ Read the full [security design](docs/SECURITY.md) and [pairing protocol](docs/PA
 
 ## Build from source
 
-On a Mac, run `./Packaging/test.sh` inside `macOS/` and follow the [Mac quick start](#mac-quick-start) to build the bundle.
+On a Mac, run `./Packaging/test.sh` and then `./Packaging/build.sh --universal` from `macOS/`. See the [Mac build guide](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.en.md) for prerequisites and debug builds.
 
 The Windows desktop app targets .NET 10 and Avalonia 12.1. With the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) installed:
 

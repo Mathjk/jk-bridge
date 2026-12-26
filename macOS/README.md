@@ -4,9 +4,27 @@
 
 此目录是 JK Bridge 的原生 macOS 客户端。使用 SwiftUI、系统 OpenSSH 和已有的 Tailscale 网络。配对时使用仓库中的 [Linux 一次性助手](../scripts/jkbridge-linux.py)，与 Windows 版本使用相同的 [V1 协议](../docs/PAIRING_PROTOCOL.md)。
 
+## 下载安装
+
+**[下载 JK Bridge for Mac 1.0.0 通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 校验文件](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
+
+支持 macOS 14 及以上版本，适用于 Apple 芯片和 Intel，界面为简体中文。使用预编译版本无需安装 Xcode 或 .NET。
+
+1. 将 ZIP 和校验文件保存到同一目录。若使用默认下载目录，在终端运行下方命令，确认结果为 `OK`。若校验失败，请停止安装。
+
+   ```bash
+   cd ~/Downloads
+   shasum -a 256 -c JKBridge-macOS-1.0.0-universal.zip.sha256
+   ```
+
+2. 解压 ZIP，将 **JK Bridge.app** 拖入“应用程序”，然后打开它。
+3. 首次打开时，macOS 可能提示无法验证开发者。此预发布版采用临时签名，未经 Apple 公证。确认来源可信、校验通过后，可按照 [Apple 的安全说明](https://support.apple.com/zh-cn/102445) 在“系统设置 → 隐私与安全性”中查看该应用的打开选项。若系统报告恶意软件或文件损坏，请勿继续。
+
+[继续配对 Linux 设备](#首次使用)
+
 ## 从源码安装
 
-支持 macOS 14 及以上版本，界面为简体中文。请安装带 Swift 5.10 或更新编译器的 Xcode 或 Command Line Tools，然后在终端运行以下命令。如果已有完整仓库，直接从仓库根目录执行最后三行即可。
+如需自行构建，请安装带 Swift 5.10 或更新编译器的 Xcode 或 Command Line Tools，然后在终端运行以下命令。如果已有完整仓库，直接从仓库根目录执行最后三行即可。
 
 ```bash
 git clone https://github.com/Mathjk/jk-bridge.git

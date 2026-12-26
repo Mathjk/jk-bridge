@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml"><img alt="持续集成" src="https://github.com/Mathjk/jk-bridge/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/Mathjk/jk-bridge?style=flat-square"></a>
+  <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><img alt="Windows 最新稳定版" src="https://img.shields.io/github/v/release/Mathjk/jk-bridge?style=flat-square&amp;label=Windows"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/Mathjk/jk-bridge?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555555?style=flat-square&amp;logo=apple">
   <img alt="Windows 11 x64" src="https://img.shields.io/badge/客户端-Windows%2011%20x64-0078D4?style=flat-square&logo=windows11">
@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>下载 Windows 版</strong></a> ·
-  <a href="https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md"><strong>构建 Mac 版</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip"><strong>下载 Mac 版 ZIP</strong></a> ·
   <a href="#五分钟首次配置"><strong>Windows 快速开始</strong></a> ·
   <a href="docs/INSTALLATION.zh-CN.md"><strong>安装指南</strong></a> ·
   <a href="docs/TROUBLESHOOTING.zh-CN.md"><strong>故障排查</strong></a> ·
@@ -33,7 +33,7 @@
 | 平台 | 获取方式 | 常用入口 |
 |---|---|---|
 | Windows 11 x64 | [下载安装程序或便携 ZIP](https://github.com/Mathjk/jk-bridge/releases/latest) | 概览、系统托盘 |
-| macOS 14 及以上，Apple 芯片和 Intel | [从源码构建通用应用](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md) | 全部服务、菜单栏 |
+| macOS 14 及以上，Apple 芯片和 Intel | [下载通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip) · [Mac 1.0.0 预发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1) | 全部服务、菜单栏 |
 
 两端使用同一份 Linux 配对脚本。要在 Mac 上沿用 Windows 的服务列表，在 Windows 导出 V1 服务列表，再到 Mac 的“设置 → 服务迁移”中导入。每台电脑单独配对，私钥和授权记录留在原设备上。
 
@@ -83,19 +83,14 @@ JK Bridge 会检查这些依赖，但不会自行提权安装系统软件、修�
 
 ## Mac 首次配置
 
-在 Mac 上安装 Xcode 或 Command Line Tools，在仓库根目录运行以下命令。构建脚本会打包 Linux 助手、图标和隧道监管程序。
+**[下载 JK Bridge for Mac 1.0.0 通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 校验文件](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
 
-```bash
-cd macOS
-./Packaging/build.sh --universal
-open "dist/JK Bridge.app"
-```
+1. 解压 ZIP，把 **JK Bridge.app** 拖入“应用程序”。支持 macOS 14 及以上版本，Apple 芯片和 Intel 共用一个安装包，无需安装 Xcode 或 .NET。
+2. 确认 Mac 和 Linux 均已连接 Tailscale。在 Mac 上点“配对设备 → 复制配对命令”，用 Linux 普通用户运行命令，保持终端打开。
+3. 勾选需要的服务，粘贴完整的 `jkbridge://` 配对码，选择“配对并连接”。从首页或菜单栏打开服务，端口以应用显示的地址为准。
 
-1. 打开“配对设备”，复制命令，在 Linux 普通用户终端运行并保持窗口打开。
-2. 勾选需要的服务，粘贴完整的 `jkbridge://` 配对码，选择“配对并连接”。
-3. 从首页或菜单栏打开服务。
-
-Mac 版使用本地临时签名，尚未经过 Apple 公证。首次启动时，如果示例端口已被占用，请以窗口显示的 Mac 地址为准。详见[Mac 构建、迁移与撤销授权指南](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md)。
+> [!IMPORTANT]
+> Mac 预发布版采用临时签名，未经 Apple 公证。若首次打开被系统拦截，请核对下载来源和 SHA-256，并参阅 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。校验命令、服务迁移与撤销授权步骤见 [Mac 使用指南](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md)。
 
 ## 五分钟首次配置
 
@@ -276,7 +271,7 @@ Windows 便携 ZIP 包括以下文件。Mac 构建输出位于 `macOS/dist/`。
 
 ## 从源码构建
 
-Mac 版可在 `macOS/` 下运行 `./Packaging/test.sh` 测试，再按 [Mac 首次配置](#mac-首次配置) 中的命令构建。
+在 Mac 上，从仓库根目录进入 `macOS/`，运行 `./Packaging/test.sh` 测试，再运行 `./Packaging/build.sh --universal` 构建通用应用。详见 [Mac 开发指南](https://github.com/Mathjk/jk-bridge/blob/main/macOS/README.md)。
 
 Windows 桌面软件使用 .NET 10 和 Avalonia 12.1。安装 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 后运行：
 

@@ -4,6 +4,24 @@
 
 This native SwiftUI client uses system OpenSSH and Tailscale to open Linux services on your Mac. It shares the [one-time Linux helper](../scripts/jkbridge-linux.py) and [V1 pairing protocol](../docs/PAIRING_PROTOCOL.md) with the Windows client. The Mac interface is currently in Simplified Chinese.
 
+## Download and install
+
+**[Download JK Bridge for Mac 1.0.0 (universal ZIP)](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 checksum](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [Release notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
+
+One download supports Apple silicon and Intel Macs running macOS 14 or later. The prebuilt app does not require Xcode or .NET.
+
+1. Save the ZIP and checksum file in the same folder. If you use the default Downloads folder, run the command below in Terminal. Check for `OK` before installing.
+
+   ```bash
+   cd ~/Downloads
+   shasum -a 256 -c JKBridge-macOS-1.0.0-universal.zip.sha256
+   ```
+
+2. Extract the ZIP and drag **JK Bridge.app** into Applications. Open it from there.
+3. This preview uses an ad hoc signature and has no Apple notarization. If macOS cannot verify the developer, confirm the source and checksum before reviewing the app’s options in **System Settings → Privacy & Security**. Follow [Apple’s guidance](https://support.apple.com/en-us/102445). Stop if the file is damaged or macOS reports malware.
+
+[Continue to pairing](#pair-a-linux-device)
+
 ## Build and install
 
 Use macOS 14 or later with Xcode or Apple Command Line Tools including Swift 5.10 or newer. The build reads the Linux helper, icon, and license from the full repository. If you already have a checkout, start at the repository root with `cd macOS`.
