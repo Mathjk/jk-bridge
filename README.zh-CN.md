@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>下载 Windows 版</strong></a> ·
-  <a href="https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip"><strong>下载 Mac 版 ZIP</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip"><strong>下载 Mac 版 ZIP</strong></a> ·
   <a href="#五分钟首次配置"><strong>Windows 快速开始</strong></a> ·
   <a href="docs/INSTALLATION.zh-CN.md"><strong>安装指南</strong></a> ·
   <a href="docs/TROUBLESHOOTING.zh-CN.md"><strong>故障排查</strong></a> ·
@@ -33,7 +33,7 @@
 | 平台 | 获取方式 | 常用入口 |
 |---|---|---|
 | Windows 11 x64 | [下载安装程序或便携 ZIP](https://github.com/Mathjk/jk-bridge/releases/latest) | 概览、系统托盘 |
-| macOS 14 及以上，Apple 芯片和 Intel | [下载通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip) · [Mac 1.0.0 预发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1) | 全部服务、菜单栏 |
+| macOS 14 及以上，Apple 芯片和 Intel | [下载通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip) · [Mac 1.0.1 预发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.1-macos.1) | 全部服务、菜单栏 |
 
 两端使用同一份 Linux 配对脚本。要在 Mac 上沿用 Windows 的服务列表，在 Windows 导出 V1 服务列表，再到 Mac 的“设置 → 服务迁移”中导入。每台电脑单独配对，私钥和授权记录留在原设备上。
 
@@ -83,7 +83,7 @@ JK Bridge 会检查这些依赖，但不会自行提权安装系统软件、修�
 
 ## Mac 首次配置
 
-**[下载 JK Bridge for Mac 1.0.0 通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 校验文件](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
+**[下载 JK Bridge for Mac 1.0.1 通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip)** · [SHA-256 校验文件](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip.sha256) · [发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.1-macos.1)
 
 1. 解压 ZIP，把 **JK Bridge.app** 拖入“应用程序”。支持 macOS 14 及以上版本，Apple 芯片和 Intel 共用一个安装包，无需安装 Xcode 或 .NET。
 2. 确认 Mac 和 Linux 均已连接 Tailscale。在 Mac 上点“配对设备 → 复制配对命令”，用 Linux 普通用户运行命令，保持终端打开。

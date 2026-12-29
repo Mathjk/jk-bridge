@@ -138,6 +138,18 @@ final class ServiceTests: XCTestCase {
         XCTAssertThrowsError(try ServiceProfile.decode(JSONEncoder().encode(Configuration())))
     }
 
+    func testLegacyConfigurationDoesNotEnableTailscaleResume() throws {
+        let data = try JSONEncoder().encode(Configuration())
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("resumeTailscale"))
+        var legacy = try JSONDecoder().decode(Configuration.self, from: data)
+        XCTAssertFalse(legacy.autoConnectTailscale)
+        XCTAssertTrue(legacy.autoConnect)
+        XCTAssertTrue(legacy.autoRetry)
+        legacy.autoConnectTailscale = true
+        let saved = try JSONDecoder().decode(Configuration.self, from: JSONEncoder().encode(legacy))
+        XCTAssertTrue(saved.autoConnectTailscale)
+    }
+
     func testPrivateStorageValidationAndLastGoodBackup() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("Bridge Tests \(UUID().uuidString)")

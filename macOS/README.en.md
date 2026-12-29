@@ -6,7 +6,7 @@ This native SwiftUI client uses system OpenSSH and Tailscale to open Linux servi
 
 ## Download and install
 
-**[Download JK Bridge for Mac 1.0.0 (universal ZIP)](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 checksum](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [Release notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
+**[Download JK Bridge for Mac 1.0.1 (universal ZIP)](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip)** · [SHA-256 checksum](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip.sha256) · [Release notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.1-macos.1)
 
 One download supports Apple silicon and Intel Macs running macOS 14 or later. The prebuilt app does not require Xcode or .NET.
 
@@ -14,13 +14,15 @@ One download supports Apple silicon and Intel Macs running macOS 14 or later. Th
 
    ```bash
    cd ~/Downloads
-   shasum -a 256 -c JKBridge-macOS-1.0.0-universal.zip.sha256
+   shasum -a 256 -c JKBridge-macOS-1.0.1-universal.zip.sha256
    ```
 
 2. Extract the ZIP and drag **JK Bridge.app** into Applications. Open it from there.
 3. This preview uses an ad hoc signature and has no Apple notarization. If macOS cannot verify the developer, confirm the source and checksum before reviewing the app’s options in **System Settings → Privacy & Security**. Follow [Apple’s guidance](https://support.apple.com/en-us/102445). Stop if the file is damaged or macOS reports malware.
 
 [Continue to pairing](#pair-a-linux-device)
+
+**Upgrading from a previous version?** Quit JK Bridge from the menu bar and replace the old app with the extracted copy. Your pairing and service settings carry over without running the Linux helper again.
 
 ## Build and install
 
@@ -43,6 +45,14 @@ You can drag `dist/JK Bridge.app` into Applications. The script also creates a u
 3. Choose **配对设备 → 复制配对命令** (Pair Device → Copy pairing command). Run the command in a Linux terminal as a regular user. It carries the helper and verifies its SHA-256 digest offline. Keep the terminal open.
 4. Select only the services you need. Paste the whole `jkbridge://` code into the Mac app and choose **配对并连接** (Pair and connect). The Linux prompt may mention Windows. The same code format works on the Mac. Codes expire after ten minutes by default and work once.
 5. Choose **打开** (Open) or double-click a service. Star a service to open it from the menu bar. Closing the window keeps the connection running. Quitting the app stops the tunnel.
+
+## Automatic connections (from 1.0.1)
+
+When launched from Finder, the Dock, or a login item, JK Bridge checks the network in [Tailscale CLI mode](https://tailscale.com/docs/reference/tailscale-cli?tab=macos). Existing pairings carry over.
+
+- **启动时自动连接** opens the SSH tunnel for authorized Linux services once Tailscale is ready. To also launch the app at login, enable **登录 Mac 时启动** separately.
+- **网络恢复后自动重连** retries while Tailscale is starting, its status is temporarily unreadable, or the Linux host is offline. Click the network status in the sidebar to retry immediately. A different network or a changed SSH host key stops the connection.
+- **连接时自动接通 Tailscale** is off by default. If enabled, automatic startup or a click on **连接设备** can run `tailscale up` once for a stopped, signed-in network that matches the pairing. Background retries and wake events leave a stopped network alone. Use Tailscale to sign in, switch accounts, or approve a device.
 
 ## Ports, diagnostics, and recovery
 

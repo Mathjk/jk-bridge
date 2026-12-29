@@ -45,6 +45,87 @@ final class TunnelTests: XCTestCase {
         XCTAssertThrowsError(try Tailnet(json: Data("not status".utf8)))
     }
 
+    func testIncompleteStatusRetriesWithoutAcceptingWrongNetwork() throws {
+        for malformed in ["", "The Tailscale GUI failed to start.", "{\"BackendState\":"] {
+            XCTAssertThrowsError(try Tailnet(json: Data(malformed.utf8))) { error in
+                XCTAssertTrue((error as? TunnelFailure)?.retryable == true)
+                XCTAssertFalse(error.localizedDescription.contains("GUI"))
+            }
+        }
+        for transient in [try status(running: false), try status(peerOnline: false), try status(suffix: "")] {
+            XCTAssertThrowsError(try transient.resolve(fixture())) { error in
+                XCTAssertTrue((error as? TunnelFailure)?.retryable == true)
+            }
+        }
+        for invalid in [try status(suffix: "other.ts.net"), try status(duplicate: true)] {
+            XCTAssertThrowsError(try invalid.resolve(fixture())) { error in
+                XCTAssertTrue((error as? TunnelFailure)?.retryable == false)
+            }
+        }
+    }
+
+    // Mimic the Mac app: exit 0 with non-JSON output unless forced into CLI mode.
+    private func fakeCLI(in root: URL) throws -> URL {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        let file = root.appendingPathComponent("Tailscale")
+        let script = #"""
+        #!/bin/sh
+        set -e
+        cd "$(dirname "$0")"
+        if [ "$TAILSCALE_BE_CLI" != 1 ]; then
+            echo 'Cannot run Tailscale GUI. Another instance is already running.'
+            exit 0
+        fi
+        echo "$*" >> calls
+        case "$*" in
+            "status --json") cat snapshot ;;
+            "up") echo 'private authentication link'; mv next snapshot ;;
+            *) exit 1 ;;
+        esac
+        """#
+        try script.write(to: file, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
+        return file
+    }
+
+    func testStatusForcesCLIAndRechecksAfterOptInResume() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Tailnet Test \(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cli = try fakeCLI(in: root)
+        let stopped = #"{"BackendState":"Stopped","HaveNodeKey":true,"CurrentTailnet":{"MagicDNSSuffix":"Example.ts.net."}}"#
+        let running = #"{"BackendState":"Running","MagicDNSSuffix":"example.ts.net","Peer":{"1":{"DNSName":"lab.example.ts.net.","Online":true,"TailscaleIPs":["100.64.0.10"]}}}"#
+        try Data(stopped.utf8).write(to: root.appendingPathComponent("snapshot"))
+        try Data(running.utf8).write(to: root.appendingPathComponent("next"))
+        let snapshot = try await Tailnet.status(executable: cli)
+        XCTAssertFalse(snapshot.online)
+        XCTAssertNotNil(snapshot.connectionHint)
+        let calls = root.appendingPathComponent("calls")
+        XCTAssertEqual(try String(contentsOf: calls, encoding: .utf8), "status --json\n")
+        let online = try await Tailnet.resumeIfStopped(for: fixture(), executable: cli)
+        XCTAssertEqual(try online.resolve(fixture()), ip)
+        XCTAssertNil(online.connectionHint)
+        XCTAssertEqual(try String(contentsOf: calls, encoding: .utf8), "status --json\nstatus --json\nup\nstatus --json\n")
+    }
+
+    func testNoResumeForUnknownOrOtherNetworksAndNoLoginAttempts() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Tailnet Test \(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cli = try fakeCLI(in: root)
+        for (state, key, suffix) in [
+            ("Stopped", false, "example.ts.net"), ("Stopped", true, ""), ("Stopped", true, "other.ts.net"),
+            ("NeedsLogin", true, "example.ts.net"), ("NeedsMachineAuth", true, "example.ts.net"),
+            ("Running", true, "example.ts.net"), ("Starting", true, "example.ts.net")
+        ] {
+            let data = try JSONSerialization.data(withJSONObject: [
+                "BackendState": state, "HaveNodeKey": key, "MagicDNSSuffix": suffix
+            ])
+            try data.write(to: root.appendingPathComponent("snapshot"))
+            let result = try await Tailnet.resumeIfStopped(for: fixture(), executable: cli)
+            XCTAssertEqual(result.online, state == "Running")
+        }
+        XCTAssertFalse(try String(contentsOf: root.appendingPathComponent("calls"), encoding: .utf8).contains("up"))
+    }
+
     func testStrictOpenSSHArguments() throws {
         let first = Forward(local: 8080, remote: 80)
         let plan = TunnelPlan(host: fixture(), address: ip, forwards: [first, Forward(local: 8765, remote: 8765)])

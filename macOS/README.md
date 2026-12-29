@@ -6,7 +6,7 @@
 
 ## 下载安装
 
-**[下载 JK Bridge for Mac 1.0.0 通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 校验文件](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
+**[下载 JK Bridge for Mac 1.0.1 通用 ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip)** · [SHA-256 校验文件](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip.sha256) · [发布说明](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.1-macos.1)
 
 支持 macOS 14 及以上版本，适用于 Apple 芯片和 Intel，界面为简体中文。使用预编译版本无需安装 Xcode 或 .NET。
 
@@ -14,13 +14,15 @@
 
    ```bash
    cd ~/Downloads
-   shasum -a 256 -c JKBridge-macOS-1.0.0-universal.zip.sha256
+   shasum -a 256 -c JKBridge-macOS-1.0.1-universal.zip.sha256
    ```
 
 2. 解压 ZIP，将 **JK Bridge.app** 拖入“应用程序”，然后打开它。
 3. 首次打开时，macOS 可能提示无法验证开发者。此预发布版采用临时签名，未经 Apple 公证。确认来源可信、校验通过后，可按照 [Apple 的安全说明](https://support.apple.com/zh-cn/102445) 在“系统设置 → 隐私与安全性”中查看该应用的打开选项。若系统报告恶意软件或文件损坏，请勿继续。
 
 [继续配对 Linux 设备](#首次使用)
+
+**从旧版升级**时，请先在菜单栏退出 JK Bridge，然后用解压后的应用替换旧版。保留原有配对和服务设置，无需在 Linux 上重新运行配对命令。
 
 ## 从源码安装
 
@@ -43,6 +45,14 @@ open "dist/JK Bridge.app"
 3. 点“配对设备 → 复制配对命令”，用 Linux **普通用户** 在终端粘贴运行，保持窗口打开。命令内含带 SHA-256 校验的离线脚本，无需在 Linux 下载文件。原脚本提示中的 Windows 也适用于 Mac。
 4. 只勾选需要的服务，将完整的 `jkbridge://` 配对码直接粘贴到 Mac 客户端，点击“配对并连接”。默认十分钟内有效且限一次。不要把配对码发给别人。
 5. 连接后点“打开”，或双击服务。点亮星标后，还能从菜单栏的链环图标打开。关闭窗口会保留隧道，退出应用会关闭它。
+
+## 自动连接（从 1.0.1 开始）
+
+从访达、程序坞或登录项启动 JK Bridge 时，应用会使用 [Tailscale 命令行模式](https://tailscale.com/docs/reference/tailscale-cli?tab=macos) 检查网络。已经配对的 Mac 升级后无需重新配对。
+
+- **启动时自动连接**会在 Tailscale 就绪后为已授权的 Linux 服务建立 SSH 隧道。需要随系统登录启动应用时，另行开启“登录 Mac 时启动”。
+- **网络恢复后自动重连**会在 Tailscale 尚未就绪、状态暂时不可读或 Linux 离线时重试。点击侧栏的网络状态可以立即重试。网络身份或 SSH 主机公钥不匹配时会停止连接。
+- **连接时自动接通 Tailscale** 默认关闭。开启后，仅在启动自动连接或手动点击“连接设备”时，如果 Tailscale 已停止且能够确认已登录原网络，JK Bridge 会尝试一次 `tailscale up`。后台重试和唤醒不会主动接通已断开的 Tailscale。首次登录、换账号和设备审批请在 Tailscale 中完成。
 
 ## 理解服务地址
 

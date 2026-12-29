@@ -15,19 +15,29 @@ struct DevicePage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
+            if !model.networkOK {
+                Card {
+                    HStack(spacing: 14) {
+                        if model.checkingNetwork || model.networkIssue.isEmpty {
+                            ProgressView().controlSize(.small)
+                            Text("正在检查 Tailscale…")
+                        } else {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                            Text(model.networkIssue).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer()
+                        if let app = Tailnet.applicationURL {
+                            Button("打开 Tailscale") { NSWorkspace.shared.open(app) }
+                                .buttonStyle(.borderless)
+                        } else {
+                            Link("获取 Tailscale", destination: URL(string: "https://tailscale.com/download/mac")!)
+                        }
+                    }.padding(18)
+                }
+            }
             if let host = model.config.host, !setup {
                 paired(host)
             } else {
-                if !model.networkOK {
-                    Card {
-                        HStack(spacing: 14) {
-                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                            Text(model.checkingNetwork ? "正在检查 Tailscale…" : model.networkIssue).fixedSize(horizontal: false, vertical: true)
-                            Spacer()
-                            Link("获取 Tailscale", destination: URL(string: "https://tailscale.com/download/mac")!)
-                        }.padding(18)
-                    }
-                }
                 Card {
                     step(1, "在 Linux 终端运行配对命令") {
                         Text("两台设备须连接同一 Tailscale 网络。在 Linux 上以普通用户运行命令，保持终端打开。")
@@ -198,8 +208,12 @@ struct Preferences: View {
                     Toggle("", isOn: Binding(get: { model.atLogin }, set: model.setLogin))
                 }
                 Divider().padding(.leading, 20)
-                option("启动时自动连接", note: "仅连接已配对且获得授权的服务") {
+                option("启动时自动连接", note: "Tailscale 就绪后连接已配对的 Linux 服务") {
                     Toggle("", isOn: model.setting(\.autoConnect))
+                }
+                Divider().padding(.leading, 20)
+                option("连接时自动接通 Tailscale", note: "仅在启动连接或点击连接时，尝试接通已登录的同一网络") {
+                    Toggle("连接时自动接通 Tailscale", isOn: model.setting(\.autoConnectTailscale))
                 }
                 Divider().padding(.leading, 20)
                 option("网络恢复后自动重连", note: "主机密钥异常或端口冲突时停止重试") {

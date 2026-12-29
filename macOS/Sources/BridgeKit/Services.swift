@@ -121,6 +121,12 @@ public struct Configuration: Codable, Equatable, Sendable {
     public var services = Service.samples
     public var autoConnect = true
     public var autoRetry = true
+    // Older configurations have no consent to bring a stopped Tailscale network online.
+    private var resumeTailscale: Bool?
+    public var autoConnectTailscale: Bool {
+        get { resumeTailscale == true }
+        set { resumeTailscale = newValue ? true : nil }
+    }
     public var interval = 30
     public var alerts = false
     public var appearance = "system"

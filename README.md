@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/Mathjk/jk-bridge/releases/latest"><strong>Download for Windows</strong></a> ·
-  <a href="https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip"><strong>Download for Mac (ZIP)</strong></a> ·
+  <a href="https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip"><strong>Download for Mac (ZIP)</strong></a> ·
   <a href="#five-minute-setup"><strong>Windows quick start</strong></a> ·
   <a href="docs/INSTALLATION.md"><strong>Installation guide</strong></a> ·
   <a href="docs/TROUBLESHOOTING.md"><strong>Troubleshooting</strong></a> ·
@@ -33,7 +33,7 @@
 | Platform | Get started | Open services from |
 |---|---|---|
 | Windows 11 x64 | [Download the installer or portable ZIP](https://github.com/Mathjk/jk-bridge/releases/latest) | Overview or system tray |
-| macOS 14+, Apple silicon and Intel | [Download universal ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip) · [Mac 1.0.0 preview notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1) | All Services or menu bar |
+| macOS 14+, Apple silicon and Intel | [Download universal ZIP](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip) · [Mac 1.0.1 preview notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.1-macos.1) | All Services or menu bar |
 
 Both clients use the same Linux pairing helper. To bring a Windows setup to a Mac, export a V1 service profile on Windows and import it under Settings → Service migration on the Mac. Pair each computer separately. Private keys and authorization receipts stay on the original device.
 
@@ -83,7 +83,7 @@ The app checks these prerequisites but intentionally does not install operating-
 
 ## Mac quick start
 
-**[Download JK Bridge for Mac 1.0.0 (universal ZIP)](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip)** · [SHA-256 checksum](https://github.com/Mathjk/jk-bridge/releases/download/1.0.0-macos.1/JKBridge-macOS-1.0.0-universal.zip.sha256) · [Release notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.0-macos.1)
+**[Download JK Bridge for Mac 1.0.1 (universal ZIP)](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip)** · [SHA-256 checksum](https://github.com/Mathjk/jk-bridge/releases/download/1.0.1-macos.1/JKBridge-macOS-1.0.1-universal.zip.sha256) · [Release notes](https://github.com/Mathjk/jk-bridge/releases/tag/1.0.1-macos.1)
 
 1. Extract the ZIP and drag **JK Bridge.app** into Applications. The same download runs on Apple silicon and Intel Macs with macOS 14 or later. You do not need Xcode or .NET.
 2. Connect the Mac and Linux host to Tailscale. Choose **Pair Device** (配对设备) and copy the pairing command. Run it as a regular user in a Linux terminal and leave the terminal open.

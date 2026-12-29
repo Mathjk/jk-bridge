@@ -180,7 +180,7 @@ struct Sidebar: View {
             Button { model.refreshNetwork() } label: {
                 HStack(spacing: 9) {
                     StatusDot(color: model.networkOK ? .emerald : .orange)
-                    Text(model.networkOK ? "Tailscale 已连接" : model.checkingNetwork ? "正在检查网络" : "Tailscale 未连接")
+                    Text(model.networkLabel)
                         .font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
                     Spacer()
                     Image(systemName: "arrow.clockwise").font(.caption).foregroundStyle(.secondary)

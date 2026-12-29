@@ -75,6 +75,7 @@ final class BridgeModel: ObservableObject {
     private var bannerTask: Task<Void, Never>?
     private var monitor: Task<Void, Never>?
     private var lastNetwork = Date.distantPast
+    private var networkRequest = UUID()
     private var generation = UUID()
     private var awakeObserver: NSObjectProtocol?
     private var wantsConnection = false
@@ -84,6 +85,11 @@ final class BridgeModel: ObservableObject {
     var connected: Bool { phase == .connected && tunnel?.isRunning == true }
     var busy: Bool { phase == .pairing }
     var networkOK: Bool { tailnet?.online == true }
+    var networkLabel: String {
+        if networkOK { return "Tailscale 已连接" }
+        if checkingNetwork { return "正在检查网络" }
+        return tailnet == nil ? "Tailscale 状态未知" : "Tailscale 未连接"
+    }
     var needsPairing: Bool { !paired || !config.missing.isEmpty }
     var connecting: Bool { [.connecting,.retry,.connected].contains(phase) }
     var loginPending: Bool { SMAppService.mainApp.status == .requiresApproval }
@@ -132,7 +138,9 @@ final class BridgeModel: ObservableObject {
         guard monitor == nil else { return }
         log("JK Bridge 已启动")
         refreshPorts()
-        if !readOnly && alert == nil && config.autoConnect && paired && !config.tunnels.isEmpty { connect() }
+        if !readOnly && alert == nil && config.autoConnect && paired && !config.tunnels.isEmpty {
+            connect(resumeTailscale: config.autoConnectTailscale)
+        }
         else { refreshNetwork() }
         refreshHealth()
         awakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -148,7 +156,7 @@ final class BridgeModel: ObservableObject {
         monitor = Task {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(2)) } catch { return }
-                if Date().timeIntervalSince(lastNetwork) >= 60 && !busy && phase != .connecting { refreshNetwork() }
+                if Date().timeIntervalSince(lastNetwork) >= 60 && phase != .retry { refreshNetwork() }
                 if Date().timeIntervalSince(checked ?? .distantPast) >= Double(config.interval) && !probing {
                     refreshHealth()
                 }
@@ -186,13 +194,29 @@ final class BridgeModel: ObservableObject {
     }
 
     func refreshNetwork() {
-        guard !checkingNetwork else { return }
+        guard !checkingNetwork, !busy, phase != .connecting else { return }
+        // A user-initiated refresh should not sit through the remainder of a retry delay.
+        if phase == .retry && wantsConnection && config.autoRetry { connect(); return }
         refreshPorts()
+        Task { _ = try? await readNetwork() }
+    }
+
+    /// Discard a slow background refresh if a connection or pairing started in the meantime.
+    private func readNetwork(resumingFor host: PairedHost? = nil) async throws -> Tailnet {
+        let request = UUID()
+        networkRequest = request
         checkingNetwork = true
-        Task {
-            defer { checkingNetwork = false; lastNetwork = .now }
-            do { network(try await Tailnet.status()) }
-            catch { network(nil, error: error) }
+        defer { if networkRequest == request { checkingNetwork = false } }
+        do {
+            let value: Tailnet
+            if let host { value = try await Tailnet.resumeIfStopped(for: host) }
+            else { value = try await Tailnet.status() }
+            try Task.checkCancellation()
+            if networkRequest == request { network(value) }
+            return value
+        } catch {
+            if networkRequest == request && !Task.isCancelled { network(nil, error: error) }
+            throw error
         }
     }
 
@@ -200,8 +224,8 @@ final class BridgeModel: ObservableObject {
         let wasOnline = networkOK
         tailnet = value
         lastNetwork = .now
-        networkIssue = networkOK ? "" : error?.localizedDescription ?? "请启动 Tailscale 并登录同一网络。"
-        if wasOnline != networkOK { log(networkOK ? "Tailscale 已连接" : "Tailscale 连接中断", problem: !networkOK) }
+        networkIssue = error?.localizedDescription ?? value?.connectionHint ?? ""
+        if wasOnline != networkOK { log(networkOK ? "Tailscale 已连接" : networkIssue, problem: !networkOK) }
     }
 
     func refreshPorts() {
@@ -247,8 +271,8 @@ final class BridgeModel: ObservableObject {
             }
             phase = .pairing
             log("开始配对，申请 \(candidate.ports.count) 个 Linux 端口")
-            let status = try await Tailnet.status()
-            network(status)
+            let status = try await readNetwork()
+            if let hint = status.connectionHint { throw BridgeError(hint) }
             guard status.containsOnlinePeer(ipv4: ip) else {
                 throw BridgeError("未找到配对码对应的在线设备。请确认两台设备均已连接到同一个 Tailscale 网络。")
             }
@@ -280,7 +304,7 @@ final class BridgeModel: ObservableObject {
     func toggleConnection() {
         if connecting { stop() }
         else if needsPairing { page = .pairing }
-        else { connect() }
+        else { connect(resumeTailscale: config.autoConnectTailscale) }
     }
 
     func stop() {
@@ -298,7 +322,7 @@ final class BridgeModel: ObservableObject {
         refreshHealth()
     }
 
-    func connect() {
+    private func connect(resumeTailscale: Bool = false) {
         guard !busy, !readOnly, let host = config.host else { return }
         stop()
         guard !config.tunnels.isEmpty else { detail = "请先启用一个 Linux 服务。"; return }
@@ -321,19 +345,23 @@ final class BridgeModel: ObservableObject {
         phase = .connecting
         connection = Task {
             var delay = 3
+            var mayResume = resumeTailscale
             while !Task.isCancelled, generation == id {
                 let current = Tunnel()
                 tunnel = current
                 phase = .connecting
                 detail = ""
-                log("正在建立 SSH 隧道")
+                log("正在检查 Tailscale 和已配对的设备")
                 do {
                     try await Task.detached { try Pairing.verifyIdentity(host: host, directory: directory) }.value
                     try Task.checkCancellation()
-                    let status = try await Tailnet.status()
+                    // Never override a subsequent manual disconnect on a retry or wake.
+                    let resume = mayResume && config.autoConnectTailscale
+                    mayResume = false
+                    let status = try await readNetwork(resumingFor: resume ? host : nil)
                     try Task.checkCancellation()
-                    network(status)
                     let address = try status.resolve(host)
+                    log("正在建立 SSH 隧道")
                     try await current.start(host: host, address: address, forwards: forwards, directory: directory)
                     guard !Task.isCancelled, generation == id else { current.stop(); return }
                     phase = .connected
@@ -356,7 +384,7 @@ final class BridgeModel: ObservableObject {
                     guard retry else { wantsConnection = false; return }
                     log("\(delay) 秒后将尝试重新连接")
                     do { try await Task.sleep(for: .seconds(delay)) } catch { return }
-                    delay = min(60, delay * 2)
+                    delay = min(networkOK ? 60 : 15, delay * 2)
                 }
             }
         }
